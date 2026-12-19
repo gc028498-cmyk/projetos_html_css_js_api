@@ -4,115 +4,150 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Help Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div class="wrap">
 
-  <header>
-    <h1>Help Desk</h1>
-  </header>
-
-  <main>
+    <header class="top">
+      <div>
+        <h1>Help Desk</h1>
+        <p class="sub">Acompanhe, priorize e resolva os chamados da equipe.</p>
+      </div>
+      <button class="btn" id="btn-novo">Novo chamado</button>
+    </header>
 
     <!-- DASHBOARD -->
-    <section id="dashboard">
-      <h2>Dashboard</h2>
-      <div class="cards">
-        <div class="card">
-          <span class="card-numero" id="total">0</span>
-          <span class="card-titulo">Total</span>
-        </div>
-        <div class="card">
-          <span class="card-numero" id="abertos">0</span>
-          <span class="card-titulo">Abertos</span>
-        </div>
-        <div class="card">
-          <span class="card-numero" id="andamento">0</span>
-          <span class="card-titulo">Em andamento</span>
-        </div>
-        <div class="card">
-          <span class="card-numero" id="resolvidos">0</span>
-          <span class="card-titulo">Resolvidos</span>
-        </div>
-      </div>
+    <section class="panel stats" aria-label="Resumo">
+      <div class="stat"><b id="s-total">0</b><span>Total de chamados</span></div>
+      <div class="stat"><b id="s-aberto">0</b><span>Abertos</span></div>
+      <div class="stat"><b id="s-and">0</b><span>Em andamento</span></div>
+      <div class="stat alert"><b id="s-alta">0</b><span>Alta prioridade sem resolução</span></div>
     </section>
 
-    <!-- FORMULÁRIO -->
-    <section id="novo-chamado">
-      <h2>Novo chamado</h2>
-      <form id="form-chamado">
-
-        <label for="titulo">Título</label>
-        <input type="text" id="titulo" required>
-
-        <label for="descricao">Descrição</label>
-        <textarea id="descricao" rows="4" required></textarea>
-
-        <label for="prioridade">Prioridade</label>
-        <select id="prioridade">
-          <option value="Baixa">Baixa</option>
-          <option value="Média">Média</option>
-          <option value="Alta">Alta</option>
-        </select>
-
-        <label for="categoria">Categoria</label>
-        <select id="categoria">
-          <option value="Hardware">Hardware</option>
-          <option value="Software">Software</option>
-          <option value="Rede">Rede</option>
-          <option value="Outros">Outros</option>
-        </select>
-
-        <label for="solicitante">Nome do solicitante</label>
-        <input type="text" id="solicitante" required>
-
-        <button type="submit">Abrir chamado</button>
-      </form>
+    <section class="panel dist" aria-label="Distribuição">
+      <div><h2>Por status</h2><div id="d-status"></div></div>
+      <div><h2>Por categoria</h2><div id="d-cat"></div></div>
     </section>
 
     <!-- PESQUISA E FILTROS -->
-    <section id="filtros">
-      <h2>Chamados</h2>
-      <input type="text" id="pesquisa" placeholder="Pesquisar por título ou número...">
-
-      <select id="filtro-status">
+    <section class="panel toolbar" aria-label="Filtros">
+      <input type="search" id="q" placeholder="Buscar por número, título ou solicitante" aria-label="Buscar">
+      <select id="f-status" aria-label="Status">
         <option value="">Todos os status</option>
-        <option value="Aberto">Aberto</option>
-        <option value="Em andamento">Em andamento</option>
-        <option value="Resolvido">Resolvido</option>
+        <option>Aberto</option>
+        <option>Em andamento</option>
+        <option>Resolvido</option>
       </select>
-
-      <select id="filtro-prioridade">
+      <select id="f-prio" aria-label="Prioridade">
         <option value="">Todas as prioridades</option>
-        <option value="Baixa">Baixa</option>
-        <option value="Média">Média</option>
-        <option value="Alta">Alta</option>
+        <option>Alta</option>
+        <option>Média</option>
+        <option>Baixa</option>
+      </select>
+      <select id="f-cat" aria-label="Categoria">
+        <option value="">Todas as categorias</option>
+        <option>Hardware</option>
+        <option>Software</option>
+        <option>Rede</option>
+        <option>Outros</option>
+      </select>
+      <select id="f-resp" aria-label="Responsável">
+        <option value="">Todos os responsáveis</option>
+      </select>
+      <select id="ord" aria-label="Ordenar">
+        <option value="recentes">Mais recentes</option>
+        <option value="prioridade">Maior prioridade</option>
       </select>
     </section>
 
     <!-- LISTA DE CHAMADOS -->
-    <section id="lista">
+    <section class="panel tablewrap">
       <table>
         <thead>
           <tr>
             <th>Nº</th>
-            <th>Título</th>
-            <th>Solicitante</th>
-            <th>Categoria</th>
+            <th>Chamado</th>
             <th>Prioridade</th>
             <th>Status</th>
             <th>Responsável</th>
-            <th>Data</th>
+            <th>Abertura</th>
           </tr>
         </thead>
-        <tbody id="tabela-chamados">
+        <tbody id="corpo">
           <!-- o JavaScript preenche aqui -->
         </tbody>
       </table>
+      <div class="vazio" id="vazio" hidden>
+        <b>Nenhum chamado encontrado</b>
+        Ajuste a busca ou os filtros, ou abra um novo chamado.
+      </div>
     </section>
 
-  </main>
+  </div>
+
+  <!-- JANELA: NOVO CHAMADO -->
+  <dialog id="dlg-novo">
+    <form class="dlg" id="form" method="dialog" novalidate>
+      <h2>Novo chamado</h2>
+
+      <label>Título
+        <input id="n-titulo" maxlength="90" placeholder="Ex.: Impressora do 2º andar sem toner">
+      </label>
+
+      <label>Descrição
+        <textarea id="n-desc" rows="4" placeholder="O que aconteceu e desde quando?"></textarea>
+      </label>
+
+      <label>Nome do solicitante
+        <input id="n-sol">
+      </label>
+
+      <div class="two">
+        <label>Prioridade
+          <select id="n-prio">
+            <option>Baixa</option>
+            <option selected>Média</option>
+            <option>Alta</option>
+          </select>
+        </label>
+        <label>Categoria
+          <select id="n-cat">
+            <option>Hardware</option>
+            <option>Software</option>
+            <option>Rede</option>
+            <option>Outros</option>
+          </select>
+        </label>
+      </div>
+
+      <p class="erro" id="n-erro" role="alert"></p>
+
+      <div class="acoes">
+        <button type="button" class="btn ghost" id="n-cancel">Cancelar</button>
+        <button type="submit" class="btn">Abrir chamado</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- JANELA: DETALHES -->
+  <dialog id="dlg-det">
+    <div class="dlg">
+      <h2 id="d-titulo"></h2>
+      <p class="meta" id="d-meta"></p>
+      <div class="desc" id="d-desc"></div>
+      <div class="acoes">
+        <button class="btn danger" id="d-excluir">Excluir chamado</button>
+        <button class="btn ghost" id="d-fechar">Fechar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" role="status" aria-live="polite"></div>
 
   <script src="script.js"></script>
+  
 </body>
 </html>
